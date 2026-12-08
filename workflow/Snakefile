@@ -24,6 +24,11 @@ GDS = {
     "typed": f"{config['act']['outdir']['convert_gt_gds']}/results/act_genotyped.gds",
     "imputed": f"{config['act']['outdir']['convert_vcf']}/results/act_imputed.gds"
 }
+SAMPLES_PASS_QC = f"{OUTDIR}/results/sample_include.rds"
+VARIANTS_PASS_QC_TYPED = f"{OUTDIR}/results/typed/variants_pass_qc.rds"
+KING_DIR = f"{OUTDIR}/results/king"
+KING = f"{KING_DIR}/king.rds"
+KING_GRM = f"{KING_DIR}/king_grm.rds"
 
 GTI=list(GDS.keys()) # "GenoTyped or Imputed"
 wildcard_constraints:
@@ -39,6 +44,25 @@ rule all:
         keep_gwas=f"{OUTDIR}/results/sample_include_gwas.rds",
         sampmet_typed=f"{OUTDIR}/results/sample_metrics_typed.rds",
         sampmet_imputed=f"{OUTDIR}/results/sample_metrics_imputed.rds",
+        king=KING,
+        king_grm=KING_GRM,
+
+use rule snpgdsIBDKING from serpent as serpent_snpgdsIBDKING with:
+    container: config["images"]["genesis"]
+    input:
+        gds_fn=GDS["typed"],
+        sample_id=SAMPLES_PASS_QC,
+        snp_id=VARIANTS_PASS_QC_TYPED,
+    output:
+        king=KING,
+        grm=KING_GRM,
+    log: f"{OUTDIR}/logs/snpgdsIBDKING.log"
+    params:
+        snpgdsIBDKING_args={
+            "type": config["params"]["sample_qc"]["king_type"],
+            "verbose": True,
+        }
+    threads: 30
 
 rule check_sex:
     container: config["images"]["plink"]
