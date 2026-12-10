@@ -208,7 +208,8 @@ use rule hwe from serpent as serpent_hwe with:
     params:
         seed=51,
         parallel=True,
-        isSNV=False,
+        isSNV=True,
+        biallelic=True,
     benchmark: f"{OUTDIR}/benchmarks/{{cohort}}_{{gti}}_hwe.tsv"
     threads: 30
     resources:
